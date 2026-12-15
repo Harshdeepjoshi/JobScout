@@ -1,0 +1,63 @@
+# =========================================================================
+# Personal data — never commit this
+# =========================================================================
+*.pdf
+resume.txt
+
+# =========================================================================
+# The model (~1.2 GB) — download it, don't commit it
+# =========================================================================
+models/
+
+# =========================================================================
+# Scraped content — regenerable by running the scripts, and it is
+# third-party copyrighted material, so it must not live in the repo.
+# =========================================================================
+html_pages/
+markdown/
+shortlist/
+_inspection/
+
+# =========================================================================
+# Generated data — every one of these is produced by a script
+# =========================================================================
+job_urls.csv
+jobs_details.csv
+job_scores.csv
+html_manifest.csv
+markdown_manifest.csv
+dashboard.html
+*.png
+
+# =========================================================================
+# Checkpoints and logs (state / debug output, not source)
+# =========================================================================
+*_checkpoint.json
+*.log
+_enc_out.txt
+
+# =========================================================================
+# Python
+# =========================================================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# =========================================================================
+# Scratch / probe files (see "Files" in README.md)
+# `_test_parse.py` is a real test suite and IS tracked.
+# =========================================================================
+_*.py
+!_test_parse.py
+
+# =========================================================================
+# Editor / OS noise
+# =========================================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deloitte Jobs — Review Dashboard</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1b2129; --border:#2d333b;
+  --fg:#e6edf3; --muted:#9aa4b2; --dim:#6e7681;
+  --green:#86bc25; --green-d:#4d7c0f;
+  --blue:#2f97d4; --amber:#d29922; --orange:#e07b39; --red:#f85149;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--fg);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+::selection{background:var(--green-d)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(13,17,23,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:18px;
+  padding:10px 22px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{
+  width:28px;height:28px;border-radius:7px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--green),#5f9e12);
+  display:grid;place-items:center;color:#0d1117;font-weight:800;font-size:15px;
+}
+.brand h1{font-size:15px;margin:0;font-weight:650;white-space:nowrap}
+.brand .sub{font-size:11.5px;color:var(--dim);white-space:nowrap}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--border);
+  border-radius:9px;padding:3px}
+.tab{
+  border:0;background:transparent;color:var(--muted);
+  padding:6px 15px;border-radius:6px;font-size:13px;font-weight:550;
+}
+.tab:hover{color:var(--fg)}
+.tab.on{background:var(--green);color:#0d1117;font-weight:700}
+.spacer{flex:1 1 auto}
+.gen{font-size:11.5px;color:var(--dim);text-align:right;line-height:1.35}
+
+/* ---------- layout ---------- */
+.view{display:none;padding:22px;max-width:1500px;margin:0 auto}
+.view.on{display:block}
+h2.sec{font-size:13px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);margin:26px 0 12px;font-weight:650}
+h2.sec:first-child{margin-top:0}
+
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:11px;padding:17px 19px;
+}
+.card h3{margin:0 0 3px;font-size:13.5px;font-weight:650}
+.card .hint{font-size:11.5px;color:var(--dim);margin:0 0 14px}
+
+/* ---------- KPIs ---------- */
+.kpis{display:grid;gap:13px;grid-template-columns:repeat(auto-fit,minmax(178px,1fr))}
+.kpi{
+  background:var(--panel);border:1px solid var(--border);border-radius:11px;
+  padding:15px 17px;position:relative;overflow:hidden;
+  transition:border-color .15s,transform .15s;
+}
+.kpi.click{cursor:pointer}
+.kpi.click:hover{border-color:var(--green);transform:translateY(-2px)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.kpi.g::before{background:var(--green)} .kpi.a::before{background:var(--amber)}
+.kpi.r::before{background:var(--red)}  .kpi.p::before{background:#a371f7}
+.kpi .lab{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-size:29px;font-weight:750;letter-spacing:-.02em;margin:5px 0 1px;
+  font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:11.5px;color:var(--dim)}
+
+/* ---------- charts ---------- */
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.full{grid-column:1/-1}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.bar-row{
+  display:grid;grid-template-columns:132px 1fr 82px;gap:11px;align-items:center;
+  padding:5px 7px;border-radius:7px;cursor:pointer;
+}
+.bar-row:hover{background:var(--panel2)}
+.bar-row.sel{background:#1d2b12;outline:1px solid var(--green-d)}
+.bar-lab{font-size:12.5px;color:var(--fg);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.bar-track{height:15px;background:#10151b;border-radius:4px;overflow:hidden;display:flex}
+.bar-fill{height:100%;background:linear-gradient(90deg,#3f8f12,var(--green))}
+.bar-fill.alt{background:linear-gradient(90deg,#1f6f9e,var(--blue))}
+.bar-fill.dim{background:#3d444d}
+.bar-num{font-size:11.5px;color:var(--muted);text-align:right;
+  font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:15px;font-size:11.5px;color:var(--muted);margin-top:9px}
+.dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
+
+/* ---------- filter bar ---------- */
+.filters{
+  display:flex;gap:9px;flex-wrap:wrap;align-items:center;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:11px;padding:12px 14px;margin-bottom:13px;
+  position:sticky;top:63px;z-index:30;
+}
+.filters input,.filters select{
+  background:#0d1117;border:1px solid var(--border);color:var(--fg);
+  border-radius:7px;padding:7px 10px;font-size:13px;outline:none;
+}
+.filters input:focus,.filters select:focus{border-color:var(--green)}
+.filters input{min-width:250px;flex:1 1 250px;max-width:420px}
+.filters select{max-width:190px}
+.btn{
+  background:var(--panel2);border:1px solid var(--border);color:var(--fg);
+  border-radius:7px;padding:7px 13px;font-size:13px;font-weight:550;
+}
+.btn:hover{border-color:var(--muted);background:#232a33}
+.btn.pri{background:var(--green);border-color:var(--green);color:#0d1117;font-weight:700}
+.btn.pri:hover{background:#95cf35;border-color:#95cf35}
+.btn.ghost{background:transparent}
+.count{font-size:12.5px;color:var(--muted);margin-left:auto;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{
+  background:#1d2b12;border:1px solid var(--green-d);color:#b7e36a;
+  border-radius:20px;padding:4px 7px 4px 12px;font-size:12px;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.chip.blue{background:#0f2230;border-color:#1f6f9e;color:#8ecdf5}
+.chip button{background:transparent;border:0;color:inherit;font-size:15px;
+  line-height:1;padding:0 3px;opacity:.75}
+.chip button:hover{opacity:1}
+
+/* ---------- table ---------- */
+.tblwrap{background:var(--panel);border:1px solid var(--border);border-radius:11px;
+  overflow:auto;max-height:calc(100vh - 250px)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  position:sticky;top:0;z-index:5;background:#1a2029;
+  text-align:left;padding:10px 11px;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);font-weight:650;
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+thead th.srt{cursor:pointer;user-select:none}
+thead th.srt:hover{color:var(--fg)}
+thead th.srt::after{content:"  ↕";opacity:.35}
+thead th.asc::after{content:"  ↑";opacity:1;color:var(--green)}
+thead th.desc::after{content:"  ↓";opacity:1;color:var(--green)}
+tbody tr{border-bottom:1px solid #1d232b;cursor:pointer}
+tbody tr:hover{background:#1a2029}
+tbody tr:last-child{border-bottom:0}
+td{padding:9px 11px;vertical-align:middle}
+td.rank{color:var(--dim);font-variant-numeric:tabular-nums;width:56px}
+.ttl{font-weight:560;max-width:430px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;display:block}
+.mut{color:var(--muted);font-size:12px}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:11px;font-size:11px;
+  font-weight:650;white-space:nowrap;border:1px solid transparent;
+}
+.b-fresher{background:#12341a;color:#7ee787;border-color:#1f6f37}
+.b-02y{background:#12341a;color:#7ee787;border-color:#1f6f37}
+.b-unspec{background:#0f2230;color:#8ecdf5;border-color:#1f6f9e}
+.b-3y{background:#33230a;color:#f0b429;border-color:#7a5410}
+.b-45y{background:#3a1d0c;color:#f0883e;border-color:#7a3a12}
+.b-6y{background:#3a1216;color:#ff9492;border-color:#7a2429}
+.b-gate{background:#12341a;color:#7ee787;border-color:#1f6f37}
+.b-nogate{background:#21262d;color:#8b949e;border-color:#30363d}
+.b-fam{background:#1c2129;color:#a5b0bd;border-color:#30363d}
+.sc{font-weight:700;font-variant-numeric:tabular-nums}
+.sc-hi{color:#7ee787} .sc-mid{color:#f0b429} .sc-lo{color:#ff9492}
+
+.acts{white-space:nowrap;text-align:right}
+.acts .btn{padding:4px 9px;font-size:12px;margin-left:5px}
+
+/* ---------- pager ---------- */
+.pager{display:flex;gap:6px;align-items:center;justify-content:center;
+  flex-wrap:wrap;margin-top:14px}
+.pager button{
+  background:var(--panel);border:1px solid var(--border);color:var(--fg);
+  border-radius:7px;min-width:33px;padding:6px 9px;font-size:13px;
+}
+.pager button:hover:not(:disabled){border-color:var(--muted)}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager button.on{background:var(--green);border-color:var(--green);
+  color:#0d1117;font-weight:700}
+.pager .gap{color:var(--dim);padding:0 3px}
+
+/* ---------- detail ---------- */
+.d-top{display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.d-pos{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+#d-title{font-size:21px;font-weight:700;line-height:1.3;margin:2px 0 11px;
+  letter-spacing:-.01em}
+.d-badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.d-acts{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}
+.meta{display:grid;gap:1px;background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:9px;overflow:hidden;
+  grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin-bottom:17px}
+/* box-shadow draws the 1px grid lines without painting the leftover
+   cells in the final row when it does not fill the full width */
+.meta div{background:var(--panel);padding:9px 13px;min-width:0;
+  box-shadow:0 0 0 1px var(--border)}
+.meta .k{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:2px}
+.meta .v{font-size:13px;word-break:break-word}
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.subtab{background:transparent;border:0;border-bottom:2px solid transparent;
+  color:var(--muted);padding:8px 14px;font-size:13px;font-weight:600}
+.subtab:hover{color:var(--fg)}
+.subtab.on{color:var(--green);border-bottom-color:var(--green)}
+
+/* ---------- rendered markdown ---------- */
+.md{max-width:940px;font-size:14.5px;line-height:1.68;color:#d7dee7}
+.md h1{font-size:20px;margin:4px 0 16px;color:#fff;line-height:1.35}
+.md h2{font-size:16.5px;margin:27px 0 10px;color:#fff;padding-bottom:6px;
+  border-bottom:1px solid var(--border);font-weight:680}
+.md h3{font-size:15px;margin:21px 0 8px;color:#fff}
+.md h4,.md h5,.md h6{font-size:14px;margin:18px 0 7px;color:#fff}
+.md p{margin:0 0 13px}
+.md ul,.md ol{margin:0 0 14px;padding-left:23px}
+.md li{margin:4px 0}
+.md li>ul,.md li>ol{margin:4px 0 6px}
+.md strong{color:#fff;font-weight:680}
+.md a{color:#58b6f0;word-break:break-word}
+.md hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+.md .fmnote{font-size:12px;color:var(--dim);font-style:italic;margin-bottom:16px}
+pre.raw{
+  background:#0a0e14;border:1px solid var(--border);border-radius:9px;
+  padding:16px;overflow:auto;max-height:70vh;
+  font:12.5px/1.6 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  white-space:pre-wrap;word-break:break-word;color:#c9d1d9;margin:0;
+}
+.empty{padding:56px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:38px;margin-bottom:9px}
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:var(--green);color:#0d1117;font-weight:700;padding:10px 20px;
+  border-radius:8px;opacity:0;pointer-events:none;transition:.22s;z-index:99;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.65}
+.note b{color:var(--fg)}
+footer{color:var(--dim);font-size:11.5px;text-align:center;padding:26px 20px 34px}
+@media(max-width:760px){
+  .view{padding:14px}
+  .filters{position:static}
+  .gen{display:none}
+  td.rank{width:44px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">D</div>
+    <div>
+      <h1>Deloitte Job Review</h1>
+      <div class="sub" id="brand-sub">loading…</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab on" data-go="stats">Dashboard</button>
+    <button class="tab" data-go="jobs">Jobs</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="gen" id="gen"></div>
+</header>
+
+<!-- ================= DASHBOARD ================= -->
+<section class="view on" id="view-stats">
+  <div class="kpis" id="kpis"></div>
+
+  <h2 class="sec">Score distribution</h2>
+  <div class="card full">
+    <h3>How well each job matches your resume</h3>
+    <p class="hint">Higher is better. Green = passes your experience gate. Click a bar to filter jobs to that score range.</p>
+    <div id="hist"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--green)"></i>passes experience gate</span>
+      <span><i class="dot" style="background:#3d444d"></i>fails gate</span>
+    </div>
+  </div>
+
+  <h2 class="sec">Breakdowns — click any bar to filter</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Experience required</h3>
+      <p class="hint">Read from the job body — Deloitte titles are grades, not seniority.</p>
+      <div id="ch-bucket"></div>
+    </div>
+    <div class="card">
+      <h3>Role family</h3>
+      <p class="hint">Keyword tag over title + description. Informational only.</p>
+      <div id="ch-fam"></div>
+    </div>
+    <div class="card">
+      <h3>Location</h3>
+      <p class="hint">69 raw location strings normalised into real cities.</p>
+      <div id="ch-city"></div>
+    </div>
+    <div class="card">
+      <h3>How to use this dashboard</h3>
+      <p class="note">
+        <b>1.</b> Go to <b>Jobs</b> and set <b>Gate = yes</b> — that leaves only fresher /
+        0–2y / unspecified roles you can actually apply to.<br>
+        <b>2.</b> Filter <b>Role family</b> to <code>swe</code>, <code>devops_cloud</code>,
+        <code>data_ml</code> or <code>qa</code> to drop the SAP / tax / audit noise.<br>
+        <b>3.</b> Sort by <b>score</b> — the reranker has already ranked all
+        <span id="note-total">2,319</span> jobs against your resume.<br>
+        <b>4.</b> Click a row to read the <b>full description</b>, then hit
+        <b>Apply now</b> to open the real posting.<br><br>
+        Scores are raw reranker logits (roughly −14 … −2). Only the
+        <i>order</i> matters — they are not percentages.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOBS ================= -->
+<section class="view" id="view-jobs">
+  <div class="filters">
+    <input id="f-q" type="search" placeholder="Search title, city or location…">
+    <select id="f-gate">
+      <option value="all">Gate: all</option>
+      <option value="yes">Gate: passes</option>
+      <option value="no">Gate: fails</option>
+    </select>
+    <select id="f-bucket"><option value="all">Experience: all</option></select>
+    <select id="f-fam"><option value="all">Role family: all</option></select>
+    <select id="f-city"><option value="all">City: all</option></select>
+    <select id="f-sort">
+      <option value="rank">Sort: best match</option>
+      <option value="score_asc">Sort: worst match</option>
+      <option value="title">Sort: title A–Z</option>
+      <option value="city">Sort: city</option>
+      <option value="date">Sort: newest posted</option>
+      <option value="exp">Sort: least experience</option>
+    </select>
+    <select id="f-per">
+      <option value="25">25 / page</option>
+      <option value="50" selected>50 / page</option>
+      <option value="100">100 / page</option>
+    </select>
+    <button class="btn ghost" id="f-reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="srt" data-sort="rank">#</th>
+          <th class="srt" data-sort="rank">Score</th>
+          <th class="srt" data-sort="title">Job</th>
+          <th class="srt" data-sort="city">City</th>
+          <th class="srt" data-sort="exp">Exp</th>
+          <th class="srt" data-sort="fam">Family</th>
+          <th>Gate</th>
+          <th style="text-align:right">Open</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>
+      <div class="big">🔍</div>
+      No jobs match these filters.
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+</section>
+
+<!-- ================= DETAIL ================= -->
+<section class="view" id="view-detail">
+  <div class="d-top">
+    <button class="btn" id="d-back">← Back to list</button>
+    <button class="btn" id="d-prev">‹ Prev</button>
+    <button class="btn" id="d-next">Next ›</button>
+    <span class="d-pos" id="d-pos"></span>
+  </div>
+
+  <div id="d-title"></div>
+  <div class="d-badges" id="d-badges"></div>
+  <div class="d-acts" id="d-acts"></div>
+  <div class="meta" id="d-meta"></div>
+
+  <div class="subtabs">
+    <button class="subtab on" data-tab="rendered">Rendered description</button>
+    <button class="subtab" data-tab="raw">Raw markdown source</button>
+  </div>
+
+  <div id="d-rendered"><div class="md" id="md-body"></div></div>
+  <div id="d-raw" hidden><pre class="raw" id="raw-body"></pre></div>
+</section>
+
+<footer id="foot"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* =======================================================================
+   DATA  (embedded by dashboard.py)
+   ======================================================================= */
+const JOBS = @@JOBS@@;
+const DOCS = @@DOCS@@;
+const META = @@META@@;
+
+const BUCKET_ORDER = ["fresher","0-2y","unspecified","3y","4-5y","6y+"];
+const BUCKET_LABEL = {fresher:"Fresher","0-2y":"0–2 yrs",unspecified:"Unspecified",
+                      "3y":"3 yrs","4-5y":"4–5 yrs","6y+":"6+ yrs"};
+const BUCKET_CLS   = {fresher:"b-fresher","0-2y":"b-02y",unspecified:"b-unspec",
+                      "3y":"b-3y","4-5y":"b-45y","6y+":"b-6y"};
+const FAM_LABEL = {swe:"Software eng",devops_cloud:"DevOps / cloud",data_ml:"Data / ML",
+                   qa:"QA / test",other_tech:"Other tech",non_tech:"Non-tech",
+                   unknown:"Unknown"};
+
+/* =======================================================================
+   UTIL
+   ======================================================================= */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;");
+const fmtN = n => Number(n).toLocaleString("en-IN");
+const scoreCls = s => s >= -5 ? "sc-hi" : s >= -8 ? "sc-mid" : "sc-lo";
+const byId = {};
+JOBS.forEach(j => { byId[j.id] = j; });
+
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("on"), 1700);
+}
+
+/* =======================================================================
+   MARKDOWN RENDERER
+   Tuned to exactly what script_5 emits:
+     front matter | # title | ## headings | - bullets (indent 0/2/4)
+     1. ordered | **bold** | [text](url) | paragraphs
+   No code fences, tables, blockquotes or inline HTML exist in the corpus.
+   ======================================================================= */
+function mdSplit(src){
+  let body = src, fm = {};
+  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n?/.exec(src);
+  if (m){
+    body = src.slice(m[0].length);
+    m[1].split(/\r?\n/).forEach(line => {
+      const i = line.indexOf(":");
+      if (i > 0) fm[line.slice(0, i).trim()] =
+        line.slice(i + 1).trim().replace(/^"|"$/g, "");
+    });
+  }
+  return { fm, body };
+}
+
+function mdInline(s){
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,
+    (m, t, u) => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>');
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  return s;
+}
+
+function renderMarkdown(src){
+  const { body } = mdSplit(src);
+  const lines = body.split(/\r?\n/);
+  let html = "", para = [];
+  const stack = [];                       // open lists: {t:'ul'|'ol', i:indent}
+  const closeTag = o => o.t === "ol" ? "</ol>" : "</ul>";
+
+  const flushP = () => {
+    if (para.length){ html += "<p>" + mdInline(para.join(" ")) + "</p>"; para = []; }
+  };
+  const closeAll = () => { while (stack.length) html += closeTag(stack.pop()); };
+  const closeDeeperThan = ind => {
+    while (stack.length && stack[stack.length - 1].i > ind) html += closeTag(stack.pop());
+  };
+  const openList = (tag, ind) => {
+    closeDeeperThan(ind);
+    const top = stack[stack.length - 1];
+    if (top && top.i === ind){
+      if (top.t === tag) return;          // continue same list
+      html += closeTag(stack.pop());      // sibling list of the other type
+    }
+    html += tag === "ol" ? "<ol>" : "<ul>";
+    stack.push({ t: tag, i: ind });
+  };
+
+  for (const raw of lines){
+    const line = raw.replace(/[ \t]+$/, "");
+    if (!line.trim()){ flushP(); continue; }
+
+    const h = /^(#{1,6})[ \t]+(.*)$/.exec(line);
+    if (h){
+      flushP(); closeAll();
+      const lvl = Math.min(h[1].length, 6);
+      html += "<h" + lvl + ">" + mdInline(h[2].trim()) + "</h" + lvl + ">";
+      continue;
+    }
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){
+      flushP(); closeAll(); html += "<hr>"; continue;
+    }
+    const li = /^([ \t]*)(?:[-*]|\d+\.)[ \t]+(.*)$/.exec(line);
+    if (li){
+      flushP();
+      const ind = li[1].replace(/\t/g, "  ").length;
+      openList(/^\s*\d+\./.test(line) ? "ol" : "ul", ind);
+      html += "<li>" + mdInline(li[2]) + "</li>";
+      continue;
+    }
+    // paragraph — close any open list so we never emit <p> inside <ul>
+    closeAll();
+    para.push(line.trim());
+  }
+  flushP(); closeAll();
+  return html;
+}
+
+/* =======================================================================
+   STATE + NAVIGATION
+   ======================================================================= */
+const state = {
+  view: "stats",
+  q: "", gate: "all", bucket: "all", fam: "all", city: "all",
+  bin: null,                    // [lo, hi] score range picked from histogram
+  sort: "rank", page: 1, per: 50,
+  detailId: null, detailSet: [], tab: "rendered"
+};
+
+function go(view){
+  state.view = view;
+  $$(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + view));
+  $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.go === view));
+  if (view !== "detail") window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+}
+
+/* =======================================================================
+   FILTER / SORT
+   ======================================================================= */
+const CMP = {
+  rank:     (a, b) => a.rank - b.rank,
+  score_asc:(a, b) => a.score - b.score,
+  title:    (a, b) => a.title.localeCompare(b.title),
+  city:     (a, b) => a.city.localeCompare(b.city) || a.rank - b.rank,
+  date:     (a, b) => (b.d || "").localeCompare(a.d || "") || a.rank - b.rank,
+  exp:      (a, b) => (a.years == null ? 99 : a.years) - (b.years == null ? 99 : b.years)
+                      || a.rank - b.rank,
+  fam:      (a, b) => a.fam.localeCompare(b.fam) || a.rank - b.rank
+};
+
+function currentSet(){
+  const q = state.q.trim().toLowerCase();
+  let a = JOBS.filter(j => {
+    if (state.gate === "yes" && !j.gate) return false;
+    if (state.gate === "no"  &&  j.gate) return false;
+    if (state.bucket !== "all" && j.bucket !== state.bucket) return false;
+    if (state.fam    !== "all" && j.fam    !== state.fam)    return false;
+    if (state.city   !== "all" && j.city   !== state.city)   return false;
+    if (state.bin && (j.score < state.bin[0] || j.score > state.bin[1])) return false;
+    if (q){
+      const hay = (j.title + " " + j.city + " " + j.loc).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  a.sort(CMP[state.sort] || CMP.rank);
+  return a;
+}
+
+/* =======================================================================
+   DASHBOARD / STATS
+   ======================================================================= */
+function stats(){
+  const total = JOBS.length;
+  const pass  = JOBS.filter(j => j.gate).length;
+  const sc    = JOBS.map(j => j.score).sort((a, b) => a - b);
+  const med   = sc[Math.floor(sc.length / 2)];
+  const cities = new Set(JOBS.map(j => j.city));
+  return { total, pass, min: sc[0], max: sc[sc.length - 1], med,
+           cities: cities.size, top: JOBS[0] };
+}
+
+function renderKpis(){
+  const s = stats();
+  const pct = (100 * s.pass / s.total).toFixed(1);
+  const html = `
+    <div class="kpi"><div class="lab">Jobs scored</div>
+      <div class="val">${fmtN(s.total)}</div>
+      <div class="sub">every posting ranked against your resume</div></div>
+
+    <div class="kpi g click" data-cat="gate:yes"><div class="lab">Pass experience gate</div>
+      <div class="val">${fmtN(s.pass)}</div>
+      <div class="sub">${pct}% are fresher / 0–2y / unspecified → click to view</div></div>
+
+    <div class="kpi a click" data-cat="best"><div class="lab">Best match</div>
+      <div class="val">${s.top.score.toFixed(2)}</div>
+      <div class="sub">${esc(s.top.title.slice(0, 46))}${s.top.title.length > 46 ? "…" : ""}</div></div>
+
+    <div class="kpi p"><div class="lab">Median score</div>
+      <div class="val">${s.med.toFixed(2)}</div>
+      <div class="sub">range ${s.min.toFixed(1)} … ${s.max.toFixed(1)}</div></div>
+
+    <div class="kpi r"><div class="lab">Cities</div>
+      <div class="val">${s.cities}</div>
+      <div class="sub">69 raw location strings normalised</div></div>`;
+  $("#kpis").innerHTML = html;
+
+  $$("#kpis .kpi.click").forEach(el => el.addEventListener("click", () => {
+    const cat = el.dataset.cat;
+    resetFilters(true);
+    if (cat === "gate:yes"){ state.gate = "yes"; state.sort = "rank"; }
+    else if (cat === "best"){ state.sort = "rank"; }
+    syncControls(); renderJobs(); go("jobs");
+  }));
+}
+
+function histogram(){
+  const W = 900, H = 190, PAD_L = 8, PAD_R = 8, PAD_B = 30, PAD_T = 8;
+  const vals = JOBS.map(j => j.score);
+  const min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  const BINS = 34;
+  const span = (max - min) || 1;
+  const bins = Array.from({ length: BINS }, () => ({ p: 0, f: 0 }));
+  JOBS.forEach(j => {
+    let i = Math.floor((j.score - min) / span * BINS);
+    if (i >= BINS) i = BINS - 1; if (i < 0) i = 0;
+    bins[i][j.gate ? "p" : "f"]++;
+  });
+  const peak = Math.max.apply(null, bins.map(b => b.p + b.f)) || 1;
+  const bw = (W - PAD_L - PAD_R) / BINS;
+  const plotH = H - PAD_T - PAD_B;
+  const y = n => PAD_T + plotH - (n / peak) * plotH;
+
+  let bars = "";
+  bins.forEach((b, i) => {
+    const x = PAD_L + i * bw;
+    const hp = (b.p / peak) * plotH, hf = (b.f / peak) * plotH;
+    const lo = min + (i / BINS) * span, hi = min + ((i + 1) / BINS) * span;
+    const on = state.bin && Math.abs(state.bin[0] - lo) < 1e-6;
+    const tip = `${lo.toFixed(1)} to ${hi.toFixed(1)} : ${b.p + b.f} jobs (${b.p} pass)`;
+    if (b.f) bars += `<rect x="${x + .6}" y="${y(b.p + b.f)}" width="${bw - 1.2}"
+        height="${hf}" fill="${on ? "#5b626b" : "#3d444d"}" rx="1.5"><title>${tip}</title></rect>`;
+    if (b.p) bars += `<rect x="${x + .6}" y="${y(b.p)}" width="${bw - 1.2}"
+        height="${hp}" fill="${on ? "#a2d93a" : "#86bc25"}" rx="1.5"
+        style="cursor:pointer" data-lo="${lo}" data-hi="${hi}"><title>${tip}</title></rect>`;
+  });
+
+  const ticks = [min, min + span / 2, max].map(v => v.toFixed(1));
+  const labels = `
+    <text x="${PAD_L}" y="${H - 9}" fill="#6e7681" font-size="11">${ticks[0]}</text>
+    <text x="${W / 2}" y="${H - 9}" fill="#6e7681" font-size="11"
+      text-anchor="middle">${ticks[1]}  (median ${stats().med.toFixed(1)})</text>
+    <text x="${W - PAD_R}" y="${H - 9}" fill="#6e7681" font-size="11"
+      text-anchor="end">${ticks[2]}</text>
+    <line x1="${PAD_L}" y1="${PAD_T + plotH}" x2="${W - PAD_R}" y2="${PAD_T + plotH}"
+      stroke="#2d333b"/>`;
+
+  $("#hist").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"
+      style="height:190px">${bars}${labels}</svg>`;
+
+  $$("#hist rect[data-lo]").forEach(r => r.addEventListener("click", () => {
+    const lo = parseFloat(r.dataset.lo), hi = parseFloat(r.dataset.hi);
+    const same = state.bin && Math.abs(state.bin[0] - lo) < 1e-6;
+    resetFilters(true);
+    state.bin = same ? null : [lo, hi];
+    state.sort = "rank";
+    syncControls(); renderJobs(); go("jobs");
+  }));
+}
+
+function barChart(el, pairs, total, key, labelFn, clsFn){
+  const max = Math.max.apply(null, pairs.map(p => p.n)) || 1;
+  el.innerHTML = pairs.map(p => {
+    const w = (p.n / max) * 100;
+    const sel = state[key] === p.k ? " sel" : "";
+    const cls = clsFn ? clsFn(p.k) : "";
+    return `<div class="bar-row${sel}" data-k="${esc(p.k)}">
+      <span class="bar-lab" title="${esc(labelFn(p.k))}">${esc(labelFn(p.k))}</span>
+      <span class="bar-track"><span class="bar-fill ${cls}"
+        style="width:${w}%"></span></span>
+      <span class="bar-num">${fmtN(p.n)} · ${(100 * p.n / total).toFixed(1)}%</span>
+    </div>`;
+  }).join("");
+  $$(".bar-row", el).forEach(r => r.addEventListener("click", () => {
+    const k = r.dataset.k;
+    resetFilters(true);
+    state[key] = state[key] === k ? "all" : k;
+    state.sort = state.sort === "rank" ? "rank" : "rank";
+    syncControls(); renderJobs(); go("jobs");
+  }));
+}
+
+function tally(key, order){
+  const m = new Map();
+  JOBS.forEach(j => m.set(j[key], (m.get(j[key]) || 0) + 1));
+  let pairs = Array.from(m, ([k, n]) => ({ k, n }));
+  if (order){
+    pairs.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k));
+  } else {
+    pairs.sort((a, b) => b.n - a.n);
+  }
+  return pairs;
+}
+
+function renderStats(){
+  renderKpis();
+  histogram();
+  barChart($("#ch-bucket"), tally("bucket", BUCKET_ORDER), stats().total,
+           "bucket", k => BUCKET_LABEL[k] || k, k => BUCKET_CLS[k] === "b-6y" ? "dim" : "");
+  barChart($("#ch-fam"), tally("fam"), stats().total, "fam",
+           k => FAM_LABEL[k] || k, k => k === "non_tech" ? "dim" : "alt");
+  barChart($("#ch-city"), tally("city").slice(0, 14), stats().total, "city",
+           k => k, () => "");
+}
+
+/* =======================================================================
+   JOBS TABLE
+   ======================================================================= */
+function syncControls(){
+  $("#f-q").value = state.q;
+  $("#f-gate").value = state.gate;
+  $("#f-bucket").value = state.bucket;
+  $("#f-fam").value = state.fam;
+  $("#f-city").value = state.city;
+  $("#f-sort").value = state.sort;
+  $("#f-per").value = String(state.per);
+}
+
+function renderChips(){
+  const c = [];
+  if (state.q) c.push({ k: "q", t: 'search: "' + state.q + '"', blue: 1 });
+  if (state.gate !== "all")
+    c.push({ k: "gate", t: state.gate === "yes" ? "passes experience gate" : "fails gate" });
+  if (state.bucket !== "all")
+    c.push({ k: "bucket", t: "experience: " + (BUCKET_LABEL[state.bucket] || state.bucket) });
+  if (state.fam !== "all")
+    c.push({ k: "fam", t: "family: " + (FAM_LABEL[state.fam] || state.fam) });
+  if (state.city !== "all") c.push({ k: "city", t: "city: " + state.city });
+  if (state.bin)
+    c.push({ k: "bin", t: "score " + state.bin[0].toFixed(1) + " … " + state.bin[1].toFixed(1), blue: 1 });
+
+  $("#chips").innerHTML = c.length
+    ? c.map(x => `<span class="chip${x.blue ? " blue" : ""}">${esc(x.t)}
+        <button data-k="${x.k}" title="clear">×</button></span>`).join("")
+      + `<button class="btn ghost" id="chip-clear" style="padding:3px 11px;font-size:12px">clear all</button>`
+    : "";
+  $$("#chips button[data-k]").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.k;
+    if (k === "q") state.q = "";
+    else if (k === "bin") state.bin = null;
+    else state[k] = "all";
+    state.page = 1; syncControls(); renderJobs();
+  }));
+  const all = $("#chip-clear");
+  if (all) all.addEventListener("click", () => { resetFilters(); syncControls(); renderJobs(); });
+}
+
+function resetFilters(keepSort){
+  state.q = ""; state.gate = "all"; state.bucket = "all";
+  state.fam = "all"; state.city = "all"; state.bin = null; state.page = 1;
+  if (!keepSort) state.sort = "rank";
+}
+
+function renderRows(set){
+  const start = (state.page - 1) * state.per;
+  const page = set.slice(start, start + state.per);
+  $("#tbody").innerHTML = page.map(j => `
+    <tr data-id="${j.id}">
+      <td class="rank">${j.rank}</td>
+      <td><span class="sc ${scoreCls(j.score)}">${j.score.toFixed(2)}</span></td>
+      <td><span class="ttl" title="${esc(j.title)}">${esc(j.title)}</span>
+          <span class="mut">${esc(j.md)}</span></td>
+      <td class="mut">${esc(j.city)}</td>
+      <td><span class="badge ${BUCKET_CLS[j.bucket] || "b-fam"}">${
+        j.years == null ? "—" : j.years + "y"}</span></td>
+      <td><span class="badge b-fam">${esc(FAM_LABEL[j.fam] || j.fam)}</span></td>
+      <td><span class="badge ${j.gate ? "b-gate" : "b-nogate"}">${
+        j.gate ? "PASS" : "no"}</span></td>
+      <td class="acts">
+        <button class="btn" data-act="view">View</button>
+        <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Job ↗</a>
+        <a class="btn pri" href="${esc(j.apply)}" target="_blank" rel="noopener">Apply ↗</a>
+      </td>
+    </tr>`).join("");
+
+  $$("#tbody tr").forEach(tr => tr.addEventListener("click", ev => {
+    if (ev.target.closest("a")) return;      // let the links work
+    if (ev.target.closest("[data-act]")) { openDetail(tr.dataset.id); return; }
+    openDetail(tr.dataset.id);
+  }));
+}
+
+function renderPager(pages){
+  if (pages <= 1){ $("#pager").innerHTML = ""; return; }
+  const p = state.page;
+  const nums = [];
+  const push = n => nums.push(n);
+  const seen = new Set();
+  const add = n => { if (n >= 1 && n <= pages && !seen.has(n)){ seen.add(n); push(n); } };
+  add(1);
+  for (let n = p - 2; n <= p + 2; n++) add(n);
+  add(pages);
+  nums.sort((a, b) => a - b);
+
+  let html = `<button ${p === 1 ? "disabled" : ""} data-p="${p - 1}">‹</button>`;
+  let prev = 0;
+  nums.forEach(n => {
+    if (prev && n - prev > 1) html += `<span class="gap">…</span>`;
+    html += `<button class="${n === p ? "on" : ""}" data-p="${n}">${n}</button>`;
+    prev = n;
+  });
+  html += `<button ${p === pages ? "disabled" : ""} data-p="${p + 1}">›</button>`;
+  $("#pager").innerHTML = html;
+  $$("#pager button[data-p]").forEach(b => b.addEventListener("click", () => {
+    state.page = parseInt(b.dataset.p, 10);
+    renderJobs();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+}
+
+function renderJobs(){
+  const set = currentSet();
+  const pages = Math.max(1, Math.ceil(set.length / state.per));
+  if (state.page > pages) state.page = pages;
+
+  $("#count").textContent = set.length === JOBS.length
+    ? `${fmtN(set.length)} jobs`
+    : `showing ${fmtN(set.length)} of ${fmtN(JOBS.length)}`;
+
+  $("#empty").hidden = set.length > 0;
+  renderChips();
+  if (set.length) renderRows(set); else $("#tbody").innerHTML = "";
+  renderPager(pages);
+
+  $$("thead th.srt").forEach(th => {
+    th.classList.remove("asc", "desc");
+    if (th.dataset.sort === state.sort)
+      th.classList.add(state.sort === "score_asc" ? "asc" : "desc");
+    else if (th.dataset.sort === "rank" && state.sort === "rank")
+      th.classList.add("desc");
+  });
+}
+
+/* =======================================================================
+   DETAIL
+   ======================================================================= */
+function openDetail(id){
+  state.detailId = id;
+  state.detailSet = currentSet();
+  if (!state.detailSet.some(j => j.id === id)) state.detailSet = [byId[id]];
+  state.tab = "rendered";
+  renderDetail();
+  go("detail");
+  window.scrollTo({ top: 0 });
+}
+
+function renderDetail(){
+  const j = byId[state.detailId];
+  if (!j) return;
+  const set = state.detailSet;
+  const i = set.findIndex(x => x.id === j.id);
+
+  $("#d-pos").textContent = i >= 0
+    ? `job ${i + 1} of ${fmtN(set.length)} in current filter` : "";
+  $("#d-prev").disabled = i <= 0;
+  $("#d-next").disabled = i < 0 || i >= set.length - 1;
+
+  $("#d-title").textContent = j.title;
+
+  $("#d-badges").innerHTML = [
+    `<span class="badge b-fam">#${j.rank}</span>`,
+    `<span class="badge ${j.gate ? "b-gate" : "b-nogate"}">${
+      j.gate ? "✓ passes experience gate" : "✗ fails experience gate"}</span>`,
+    `<span class="badge ${BUCKET_CLS[j.bucket] || "b-fam"}">${
+      j.bucket === "unspecified" ? "experience unspecified"
+      : (BUCKET_LABEL[j.bucket] || j.bucket) + " required"}</span>`,
+    `<span class="badge b-fam">${esc(FAM_LABEL[j.fam] || j.fam)}</span>`,
+    `<span class="badge b-fam">${esc(j.city)}</span>`,
+    `<span class="sc ${scoreCls(j.score)}" style="padding:2px 8px">score ${j.score.toFixed(3)}</span>`
+  ].join("");
+
+  $("#d-acts").innerHTML = `
+    <a class="btn pri" href="${esc(j.apply)}" target="_blank" rel="noopener">Apply now ↗</a>
+    <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Open job page ↗</a>
+    <button class="btn" id="d-copy">Copy apply link</button>
+    <button class="btn" id="d-copyid">Copy job ID</button>`;
+
+  $("#d-copy").addEventListener("click", () => copy(j.apply, "apply link copied"));
+  $("#d-copyid").addEventListener("click", () => copy(j.id, "job id copied"));
+
+  const src = DOCS[j.id] || "";
+  const { fm } = mdSplit(src);
+
+  const rows = [
+    ["Job ID", j.id],
+    ["Rank", "#" + j.rank + " of " + fmtN(JOBS.length)],
+    ["Score", j.score.toFixed(3)],
+    ["Experience", j.years == null ? "not stated" : j.years + " yrs  (" + (BUCKET_LABEL[j.bucket] || j.bucket) + ")"],
+    ["Role family", FAM_LABEL[j.fam] || j.fam],
+    ["City", j.city],
+    ["Posted location", j.loc || "—"],
+    ["Date posted", j.date || "—"],
+    ["Description", fmtN(j.chars) + " chars · " + j.heads + " headings"],
+    ["Source file", j.md]
+  ];
+  // date_posted is already shown above from the CSV, so skip the raw duplicate
+  ["role", "experience", "employment_type", "location_header", "hiring_org"]
+    .forEach(k => { if (fm[k]) rows.push([k.replace(/_/g, " "), fm[k]]); });
+
+  $("#d-meta").innerHTML = rows.map(r =>
+    `<div><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join("");
+
+  // tabs
+  $$(".subtab").forEach(t => t.classList.toggle("on", t.dataset.tab === state.tab));
+  $("#d-rendered").hidden = state.tab !== "rendered";
+  $("#d-raw").hidden = state.tab !== "raw";
+
+  if (state.tab === "rendered"){
+    $("#md-body").innerHTML = src ? renderMarkdown(src)
+      : `<div class="empty"><div class="big">📄</div>No markdown embedded for this job.</div>`;
+  } else {
+    $("#raw-body").textContent = src || "(no markdown embedded)";
+  }
+}
+
+function step(dir){
+  const set = state.detailSet;
+  const i = set.findIndex(x => x.id === state.detailId);
+  const n = i + dir;
+  if (n < 0 || n >= set.length) return;
+  state.detailId = set[n].id;
+  renderDetail();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function copy(text, msg){
+  const done = () => toast(msg);
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done, () => fallback());
+  } else fallback();
+  function fallback(){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("copy failed"); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* =======================================================================
+   INIT
+   ======================================================================= */
+function populateFilters(){
+  const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  $("#f-bucket").innerHTML = opt("all", "Experience: all") +
+    BUCKET_ORDER.filter(b => JOBS.some(j => j.bucket === b))
+      .map(b => opt(b, `${BUCKET_LABEL[b]} (${JOBS.filter(j => j.bucket === b).length})`)).join("");
+
+  $("#f-fam").innerHTML = opt("all", "Role family: all") +
+    tally("fam").map(p => opt(p.k, `${FAM_LABEL[p.k] || p.k} (${p.n})`)).join("");
+
+  $("#f-city").innerHTML = opt("all", "City: all") +
+    tally("city").map(p => opt(p.k, `${p.k} (${p.n})`)).join("");
+}
+
+function wire(){
+  $$(".tab").forEach(t => t.addEventListener("click", () => {
+    if (t.dataset.go === "jobs") renderJobs();
+    if (t.dataset.go === "stats") renderStats();
+    go(t.dataset.go);
+  }));
+
+  let deb;
+  $("#f-q").addEventListener("input", e => {
+    clearTimeout(deb);
+    deb = setTimeout(() => { state.q = e.target.value; state.page = 1; renderJobs(); }, 130);
+  });
+  ["gate", "bucket", "fam", "city", "sort", "per"].forEach(k => {
+    $("#f-" + k).addEventListener("change", e => {
+      state[k] = k === "per" ? parseInt(e.target.value, 10) : e.target.value;
+      state.page = 1; renderJobs();
+    });
+  });
+  $("#f-reset").addEventListener("click", () => { resetFilters(); syncControls(); renderJobs(); });
+
+  $$("thead th.srt").forEach(th => th.addEventListener("click", () => {
+    const s = th.dataset.sort;
+    if (s === "rank") state.sort = state.sort === "rank" ? "score_asc" : "rank";
+    else state.sort = s;
+    state.page = 1; syncControls(); renderJobs();
+  }));
+
+  $("#d-back").addEventListener("click", () => { renderJobs(); go("jobs"); });
+  $("#d-prev").addEventListener("click", () => step(-1));
+  $("#d-next").addEventListener("click", () => step(1));
+  $$(".subtab").forEach(t => t.addEventListener("click", () => {
+    state.tab = t.dataset.tab; renderDetail();
+  }));
+
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input, select, textarea")) {
+      if (e.key === "Escape") e.target.blur();
+      return;
+    }
+    if (state.view === "detail"){
+      if (e.key === "Escape"){ renderJobs(); go("jobs"); }
+      if (e.key === "ArrowLeft")  step(-1);
+      if (e.key === "ArrowRight") step(1);
+    } else if (state.view === "jobs"){
+      if (e.key === "/"){ e.preventDefault(); $("#f-q").focus(); }
+    }
+  });
+}
+
+function init(){
+  populateFilters();
+  wire();
+  syncControls();
+  renderStats();
+
+  const s = stats();
+  $("#brand-sub").textContent =
+    `${fmtN(s.total)} jobs · ${fmtN(s.pass)} pass your experience gate`;
+  $("#gen").innerHTML =
+    `ranked by Qwen3-Reranker-0.6B<br>built ${esc(META.generated)}`;
+  $("#note-total").textContent = fmtN(s.total);
+  $("#foot").textContent =
+    `Source: ${META.scoresCsv} + ${META.mdDir} · ${fmtN(META.withDocs)} descriptions embedded · ` +
+    `generated ${META.generated} · open this file any time, no server needed`;
+  document.title = `Deloitte Jobs — ${fmtN(s.total)} scored`;
+}
+
+init();
+</script>
+</body>
+</html>
